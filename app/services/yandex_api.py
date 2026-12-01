@@ -6,6 +6,7 @@ import xlsxwriter
 
 from app.core.config import settings
 from app.core.yandex_client import YandexDiskClient
+from app.crud.charity_project import _completion_seconds
 from app.models.charity_project import CharityProject
 
 REPORT_TITLE = 'Отчёт по скорости сбора проектов от {date}'
@@ -30,7 +31,7 @@ def format_time_delta(delta: timedelta) -> str:
 
 
 def _completion_delta(project: CharityProject) -> timedelta:
-    return project.close_date - project.create_date
+    return timedelta(seconds=_completion_seconds(project))
 
 
 def _build_workbook(projects: list[CharityProject]) -> bytes:

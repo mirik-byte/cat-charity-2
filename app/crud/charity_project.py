@@ -1,9 +1,29 @@
 """CRUD для модели CharityProject."""
+from datetime import datetime
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.crud.base import CRUDBase
 from app.models.charity_project import CharityProject
+
+
+def _to_datetime(value):
+    """SQLite может отдать datetime как ISO-строку: приводим к datetime."""
+    if isinstance(value, datetime):
+        return value
+    if isinstance(value, str):
+        return datetime.fromisoformat(value)
+    return value
+
+
+def _completion_seconds(project: CharityProject) -> float:
+    """Длительность сбора в секундах; безопасно к str/datetime."""
+    create = _to_datetime(project.create_date)
+    close = _to_datetime(project.close_date)
+    if create is None or close is None:
+        return float('inf')
+    return (close - create).total_seconds()
 
 
 class CRUDCharityProject(CRUDBase[CharityProject]):
@@ -27,11 +47,7 @@ class CRUDCharityProject(CRUDBase[CharityProject]):
             )
         )
         projects = list(result.scalars().all())
-        projects.sort(
-            key=lambda project: (
-                project.close_date - project.create_date
-            ).total_seconds()
-        )
+        projects.sort(key=_completion_seconds)
         return projects
 
 

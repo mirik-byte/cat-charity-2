@@ -6,7 +6,7 @@ from fastapi_users.authentication import (
     BearerTransport,
     JWTStrategy,
 )
-from fastapi_users.manager import BaseUserManager
+from fastapi_users.manager import BaseUserManager, IntegerIDMixin
 from fastapi_users_db_sqlalchemy import SQLAlchemyUserDatabase
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -44,7 +44,7 @@ async def get_user_db(
     yield SQLAlchemyUserDatabase(session, User)
 
 
-class UserManager(BaseUserManager[User, int]):
+class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
     reset_password_token_secret = settings.secret_key
     verification_token_secret = settings.secret_key
 

@@ -1,11 +1,4 @@
-"""Эндпоинты пожертвований.
-
-Права (ТЗ часть II):
-- POST /donation/  — только зарегистрированный (user_id из токена);
-- GET  /donation/my — только зарегистрированный, схема DonationDB (4 поля);
-- GET  /donation/   — только суперпользователь, схема DonationFullInfoDB.
-PATCH/DELETE /donation/{id} — эндпоинтов нет (404, как в тестах).
-"""
+"""Эндпоинты пожертвований."""
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -32,7 +25,10 @@ router = APIRouter()
 async def get_all_donations(
     session: AsyncSession = Depends(get_async_session),
 ):
-    """Все пожертвования — только суперпользователю."""
+    """Все пожертвования — только суперпользователю.
+
+    Возвращает все поля модели, включая информацию об инвестировании.
+    """
     return await donation_crud.get_all(session)
 
 
@@ -46,7 +42,12 @@ async def create_donation(
     session: AsyncSession = Depends(get_async_session),
     user: User = Depends(current_user),
 ):
-    """Внести пожертвование от имени текущего пользователя."""
+    """Внести пожертвование от имени текущего пользователя.
+
+    Доступно только зарегистрированным пользователям. `user_id`
+    берётся из JWT-токена. После создания пожертвования его средства
+    автоматически распределяются по открытым целевым проектам.
+    """
     new_donation = await donation_crud.create(
         donation_data, session, user_id=user.id
     )
@@ -71,5 +72,8 @@ async def get_my_donations(
     session: AsyncSession = Depends(get_async_session),
     user: User = Depends(current_user),
 ):
-    """Свои пожертвования: только 4 поля, без данных об инвестировании."""
+    """Свои пожертвования: только 4 поля, без данных об инвестировании.
+
+    Доступно только зарегистрированным пользователям.
+    """
     return await donation_crud.get_by_user(user.id, session)

@@ -23,7 +23,6 @@ async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
     )
 
 
-# --- FastAPI Users: auth (JWT), register, users (без delete_user) ---
 app.include_router(
     fastapi_users.get_auth_router(auth_backend),
     prefix='/auth/jwt',
@@ -35,9 +34,6 @@ app.include_router(
     tags=['auth'],
 )
 users_router = fastapi_users.get_users_router(UserRead, UserUpdate)
-# ТЗ: эндпоинт удаления пользователя отключён. В FastAPI Users v13 имена
-# роутов namespaced (`users:user_delete`), фильтр по имени хрупкий -
-# фильтруем по HTTP-методу: убираем DELETE, оставляем GET/PATCH.
 users_router.routes = [
     route for route in users_router.routes
     if not (getattr(route, 'methods', None) and 'DELETE' in route.methods)
@@ -47,8 +43,6 @@ app.include_router(
     prefix='/users',
     tags=['users'],
 )
-
-# --- Бизнес-эндпоинты ---
 app.include_router(
     charity_project.router,
     prefix='/charity_project',

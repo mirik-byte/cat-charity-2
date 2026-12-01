@@ -1,9 +1,4 @@
-"""Эндпоинты целевых проектов.
-
-Права (ТЗ часть II):
-- GET /charity_project/ — аноним и все авторизованные;
-- POST/PATCH/DELETE   — только суперпользователь.
-"""
+"""Эндпоинты целевых проектов."""
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -33,6 +28,11 @@ router = APIRouter()
 async def get_all_charity_projects(
     session: AsyncSession = Depends(get_async_session),
 ):
+    """Получить список всех целевых проектов.
+
+    Доступно анонимным и авторизованным пользователям.
+    Возвращает как открытые, так и закрытые проекты.
+    """
     return await charity_project_crud.get_all(session)
 
 
@@ -45,6 +45,12 @@ async def create_charity_project(
     project_data: CharityProjectCreate,
     session: AsyncSession = Depends(get_async_session),
 ):
+    """Создать новый целевой проект.
+
+    Доступно только суперпользователю. Название проекта должно быть
+    уникальным. Если в системе есть свободные средства из пожертвований,
+    они автоматически инвестируются в новый проект.
+    """
     await check_name_unique(project_data.name, session)
 
     new_project = await charity_project_crud.create(project_data, session)
@@ -68,6 +74,13 @@ async def update_charity_project(
     project_data: CharityProjectUpdate,
     session: AsyncSession = Depends(get_async_session),
 ):
+    """Обновить целевой проект.
+
+    Доступно только суперпользователю. Ограничения:
+    - нельзя задать название, совпадающее с другим проектом;
+    - требуемая сумма не может быть меньше уже внесённой;
+    - закрытый проект редактировать нельзя.
+    """
     project = check_project_exists(
         await charity_project_crud.get(project_id, session)
     )
@@ -102,6 +115,11 @@ async def delete_charity_project(
     project_id: int,
     session: AsyncSession = Depends(get_async_session),
 ):
+    """Удалить целевой проект.
+
+    Доступно только суперпользователю. Нельзя удалить проект,
+    в который уже внесены средства.
+    """
     project = check_project_exists(
         await charity_project_crud.get(project_id, session)
     )

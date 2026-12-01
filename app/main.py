@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api.endpoints import charity_project, donation
+from app.api.endpoints import charity_project, donation, yandex_api
 from app.core.config import settings
 from app.core.exceptions import AppError
 from app.core.user import auth_backend, fastapi_users
@@ -52,4 +52,9 @@ app.include_router(
     donation.router,
     prefix='/donation',
     tags=['donations'],
+)
+app.include_router(
+    yandex_api.router,
+    prefix='/yandex',
+    tags=['Yandex Disk'],
 )

@@ -9,11 +9,15 @@ class Settings(BaseSettings):
     app_description: str = 'Сервис для поддержки котиков'
     database_url: str = DATABASE_URL_DEFAULT
 
-    # JWT-секрет. Дефолт нужен только для тестов и локальной разработки;
-    # в prod обязательно переопределить через .env (см. .env.example).
     secret_key: str = 'SECRET_KEY_FOR_TESTS_DO_NOT_USE_IN_PROD'
 
-    model_config = SettingsConfigDict(env_file='.env')
+    yandex_disk_token: str | None = None
+    report_format: str = '%d.%m.%Y'
+
+    model_config = SettingsConfigDict(
+        env_file='.env',
+        extra='ignore',
+    )
 
 
 settings = Settings()

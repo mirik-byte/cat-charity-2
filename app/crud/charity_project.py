@@ -17,5 +17,22 @@ class CRUDCharityProject(CRUDBase[CharityProject]):
         )
         return result.scalars().first()
 
+    async def get_projects_by_completion_rate(
+        self, session: AsyncSession
+    ) -> list[CharityProject]:
+        """Закрытые проекты, отсортированные по скорости сбора."""
+        result = await session.execute(
+            select(CharityProject).where(
+                CharityProject.fully_invested.is_(True)
+            )
+        )
+        projects = list(result.scalars().all())
+        projects.sort(
+            key=lambda project: (
+                project.close_date - project.create_date
+            ).total_seconds()
+        )
+        return projects
+
 
 charity_project_crud = CRUDCharityProject(CharityProject)

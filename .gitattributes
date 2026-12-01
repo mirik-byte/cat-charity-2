@@ -1,0 +1,31 @@
+# Нормализация окончаний строк: в репозитории - LF, локально - по ОС.
+* text=auto eol=lf
+
+# Python, конфиги, markdown - всегда LF
+*.py      text eol=lf
+*.pyi     text eol=lf
+*.md      text eol=lf
+*.ini     text eol=lf
+*.cfg     text eol=lf
+*.toml    text eol=lf
+*.json    text eol=lf
+*.yaml    text eol=lf
+*.yml     text eol=lf
+*.txt     text eol=lf
+.gitignore      text eol=lf
+.gitattributes  text eol=lf
+
+# Windows-скрипты - CRLF
+*.ps1     text eol=crlf
+*.bat     text eol=crlf
+*.cmd     text eol=crlf
+
+# Бинарные - git не трогает
+*.db      binary
+*.sqlite3 binary
+*.png     binary
+*.jpg     binary
+*.ico     binary
+
+# Платформенный setup.cfg не нормализуем (иначе CRLF-шум в git diff).
+setup.cfg -text

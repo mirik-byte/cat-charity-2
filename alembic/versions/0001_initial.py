@@ -1,0 +1,46 @@
+"""initial
+
+Revision ID: 0001
+Revises:
+Create Date: 2024-01-01
+
+"""
+from typing import Sequence, Union
+
+from alembic import op
+import sqlalchemy as sa
+
+revision: str = '0001'
+down_revision: Union[str, None] = None
+branch_labels: Union[str, Sequence[str], None] = None
+depends_on: Union[str, Sequence[str], None] = None
+
+
+def upgrade() -> None:
+    op.create_table(
+        'charityproject',
+        sa.Column('id', sa.Integer(), primary_key=True, nullable=False),
+        sa.Column('name', sa.String(length=100), nullable=False, unique=True),
+        sa.Column('description', sa.Text(), nullable=False),
+        sa.Column('full_amount', sa.Integer(), nullable=False),
+        sa.Column('invested_amount', sa.Integer(), nullable=False),
+        sa.Column('fully_invested', sa.Boolean(), nullable=False),
+        sa.Column('create_date', sa.DateTime(), nullable=False),
+        sa.Column('close_date', sa.DateTime(), nullable=True),
+    )
+
+    op.create_table(
+        'donation',
+        sa.Column('id', sa.Integer(), primary_key=True, nullable=False),
+        sa.Column('comment', sa.Text(), nullable=True),
+        sa.Column('full_amount', sa.Integer(), nullable=False),
+        sa.Column('invested_amount', sa.Integer(), nullable=False),
+        sa.Column('fully_invested', sa.Boolean(), nullable=False),
+        sa.Column('create_date', sa.DateTime(), nullable=False),
+        sa.Column('close_date', sa.DateTime(), nullable=True),
+    )
+
+
+def downgrade() -> None:
+    op.drop_table('charityproject')
+    op.drop_table('donation')

@@ -1,0 +1,23 @@
+# Политика: перед каждым коммитом прогоняются flake8 и pytest.
+# Плохой код в историю не попадает.
+#
+# Установить хуки (один раз): pre-commit install
+# Ручной прогон по всем файлам:  pre-commit run --all-files
+# Обновить версии хуков:         pre-commit autoupdate
+#
+# ВАЖНО: pytest-хук использует "python" из активного окружения,
+# поэтому коммить нужно из активированного venv.
+repos:
+  - repo: https://github.com/pycqa/flake8
+    rev: 7.1.1
+    hooks:
+      - id: flake8
+
+  - repo: local
+    hooks:
+      - id: pytest
+        name: pytest (full suite)
+        entry: python -m pytest -q
+        language: system
+        pass_filenames: false
+        always_run: true

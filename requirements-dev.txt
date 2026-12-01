@@ -1,0 +1,7 @@
+# Dev-зависимости (линтеры, тесты, хуки). Ставить локально:
+#   python -m pip install -r requirements-dev.txt
+-r requirements.txt
+flake8
+pytest
+pytest-asyncio
+pre-commit

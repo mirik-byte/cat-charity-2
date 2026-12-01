@@ -37,8 +37,7 @@ async def create_report(
             detail=NO_PROJECTS_DETAIL,
         )
     try:
-        async with client:
-            return await create_simple_report(projects, client)
+        return await create_simple_report(projects, client)
     except HTTPException:
         raise
     except Exception as error:

@@ -1,4 +1,5 @@
 """Асинхронный клиент Яндекс.Диска для загрузки отчётов."""
+from collections.abc import AsyncGenerator
 from typing import Any
 
 import httpx
@@ -88,11 +89,12 @@ class YandexDiskClient:
         return public_url
 
 
-async def get_yandex_client() -> YandexDiskClient:
+async def get_yandex_client() -> AsyncGenerator[YandexDiskClient, None]:
     """FastAPI-зависимость: клиент Диска или 503 без токена."""
     if not settings.yandex_disk_token:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=TOKEN_MISSING_DETAIL,
         )
-    return YandexDiskClient(settings.yandex_disk_token)
+    async with YandexDiskClient(settings.yandex_disk_token) as client:
+        yield client

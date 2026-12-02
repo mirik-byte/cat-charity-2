@@ -1,11 +1,11 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api.endpoints import charity_project, donation, yandex_api
 from app.core.config import settings
 from app.core.exceptions import AppError
 from app.core.user import auth_backend, fastapi_users
 from app.models import CharityProject, Donation, User  # noqa: F401
+from app.routers import main_router
 from app.schemas.user import UserCreate, UserRead, UserUpdate
 
 app = FastAPI(
@@ -43,18 +43,4 @@ app.include_router(
     prefix='/users',
     tags=['users'],
 )
-app.include_router(
-    charity_project.router,
-    prefix='/charity_project',
-    tags=['charity_projects'],
-)
-app.include_router(
-    donation.router,
-    prefix='/donation',
-    tags=['donations'],
-)
-app.include_router(
-    yandex_api.router,
-    prefix='/yandex',
-    tags=['Yandex Disk'],
-)
+app.include_router(main_router)
